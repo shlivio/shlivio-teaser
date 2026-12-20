@@ -1,0 +1,123 @@
+name: Tracker PR note
+
+# When a PR in this repo is merged, leave one comment on the matching task
+# Issue in shlivio/WellnessApp, so the task's tracker row can be brought up
+# to date. The task is named by the tracker ID at the start of the PR title
+# ("WEB-18: Switch shlivio.com ...") or on a body line "Tracker: WEB-18"
+# (up to 3 IDs, comma-separated). A PR that names no ID is skipped.
+#
+# The comment carries <!-- tracker-pr-note v1 pr=shlivio/<repo>#<n> --> and
+# is posted at most once per PR per Issue; WellnessApp's daily tracker check
+# (scripts/tracker_pr_drift.py) writes the same marker, so a PR is never
+# noted twice. Nothing else changes: no tracker edit, no label, no Issue
+# body. Runbook: docs/runbooks/tracker-pr-notes.md in WellnessApp.
+#
+# Safety: pull_request_target runs this file from main, never the PR's
+# code, and nothing is checked out. The PR's title and body reach the
+# script only as environment variables, are matched against a fixed list
+# of tracker ID prefixes, and are never copied into the comment.
+#
+# Setup (Netanel): repo variable TRACKER_APP_CLIENT_ID and, in environment
+# `tracker-notes`, secret TRACKER_APP_PRIVATE_KEY for the "SHLIVIO tracker
+# notes" GitHub App. Until the variable is set, the job is skipped (no
+# minutes used). Closed-unmerged PRs are skipped the same way.
+
+on:
+  pull_request_target:
+    types: [closed]
+
+permissions: {}
+
+concurrency:
+  group: tracker-pr-note-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  note:
+    if: github.event.pull_request.merged == true && vars.TRACKER_APP_CLIENT_ID != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: tracker-notes
+    steps:
+      - name: Token for WellnessApp Issues
+        id: token
+        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1  # v3.2.0
+        with:
+          client-id: ${{ vars.TRACKER_APP_CLIENT_ID }}
+          private-key: ${{ secrets.TRACKER_APP_PRIVATE_KEY }}
+          owner: shlivio
+          repositories: WellnessApp
+          permission-issues: write
+
+      - name: Note the merge on the task Issue
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_REPO: ${{ github.event.repository.name }}
+          MERGED_AT: ${{ github.event.pull_request.merged_at }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, sys, urllib.parse, urllib.request
+
+          OWNER, HOME = "shlivio", "WellnessApp"
+          PREFIXES = r"(?:AUD-App|AUD-Web|LEG|HR|PLAT|ENG|PROD|WEB|GRO|DOC)"
+          ID_RE = re.compile(rf"(?<![A-Za-z0-9-]){PREFIXES}-\d+(?![\w-])")
+          TITLE_RE = re.compile(rf"^\s*\[?({PREFIXES}-\d+)(?![\w-])")
+          LINE_RE = re.compile(r"^\s*Tracker:\s*(.+)$", re.MULTILINE)
+          token = os.environ["GH_TOKEN"]
+          repo, num = os.environ["PR_REPO"], int(os.environ["PR_NUMBER"])
+          merged = (os.environ.get("MERGED_AT") or "")[:10]
+          dry = bool(os.environ.get("TRACKER_NOTE_DRY_RUN"))
+
+          ids = []
+          m = TITLE_RE.match(os.environ.get("PR_TITLE") or "")
+          if m:
+              ids.append(m.group(1))
+          for line in LINE_RE.findall(os.environ.get("PR_BODY") or ""):
+              ids += ID_RE.findall(line)
+          ids = list(dict.fromkeys(ids))[:3]
+          if not ids:
+              print("No tracker ID in the PR title or a Tracker: line; nothing to note.")
+              sys.exit(0)
+
+          def call(method, path, body=None):
+              req = urllib.request.Request(
+                  "https://api.github.com" + path, method=method,
+                  data=json.dumps(body).encode() if body is not None else None,
+                  headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
+                           "Content-Type": "application/json"})
+              with urllib.request.urlopen(req) as resp:
+                  return json.loads(resp.read().decode())
+
+          marker = f"<!-- tracker-pr-note v1 pr={OWNER}/{repo}#{num} -->"
+          url = f"https://github.com/{OWNER}/{repo}/pull/{num}"
+          for task_id in ids:
+              q = f'repo:{OWNER}/{HOME} is:issue is:open in:title "{task_id}"'
+              items = call("GET", "/search/issues?per_page=20&q=" + urllib.parse.quote(q)).get("items", [])
+              title_re = re.compile(rf"^{re.escape(task_id)}(?!\d)\b")
+              hits = [i for i in items if title_re.match(i.get("title", "")) and "pull_request" not in i]
+              if len(hits) != 1:
+                  print(f"{task_id}: {len(hits)} open task Issues match; nothing noted.")
+                  continue
+              issue = hits[0]["number"]
+              seen, page = False, 1
+              while not seen:
+                  batch = call("GET", f"/repos/{OWNER}/{HOME}/issues/{issue}/comments?per_page=100&page={page}")
+                  seen = any(marker in (c.get("body") or "") for c in batch)
+                  if len(batch) < 100:
+                      break
+                  page += 1
+              if seen:
+                  print(f"{task_id}: already noted on Issue #{issue}.")
+                  continue
+              body = (f"{marker}\n[{repo} PR #{num}]({url}), which names {task_id}, was merged on {merged}.\n\n"
+                      f"This note changes nothing. The {task_id} row in `docs/task-tracker-v1.md` "
+                      "is updated the usual way, through a close-out.")
+              if dry:
+                  print(f"{task_id}: would note on Issue #{issue}:\n{body}")
+                  continue
+              call("POST", f"/repos/{OWNER}/{HOME}/issues/{issue}/comments", {"body": body})
+              print(f"{task_id}: noted on Issue #{issue}.")
+          PY
