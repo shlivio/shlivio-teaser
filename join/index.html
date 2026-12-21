@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>You're invited to a SHLIVIO Day</title>
+<meta name="description" content="Install SHLIVIO to join your friend on a day off your phone.">
+<meta name="theme-color" content="#DCE8D5">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #DCE8D5;
+    --text: #2C3B2A;
+    --text-muted: #5C6E58;
+    --gold: #C9A24B;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    padding: 32px 48px;
+  }
+
+  .logo {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 14px;
+    text-decoration: none;
+  }
+
+  .logo-symbol {
+    height: 52px;
+    width: auto;
+  }
+
+  .logo-word {
+    height: 34px;
+    width: auto;
+  }
+
+  .sun {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: breathe 3.4s ease-in-out infinite;
+  }
+
+  @keyframes breathe {
+    0%, 100% { transform: scale(1); opacity: 0.85; }
+    50% { transform: scale(1.18); opacity: 1; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sun { animation: none; }
+  }
+
+  main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .card {
+    text-align: center;
+    max-width: 560px;
+    width: 100%;
+  }
+
+  h1 {
+    font-size: 44px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+    margin: 0 0 16px;
+  }
+
+  p.lead {
+    font-size: 18px;
+    margin: 0 0 24px;
+  }
+
+  p.code {
+    font-size: 16px;
+    margin: 0 0 24px;
+  }
+
+  p.code strong {
+    font-weight: 500;
+    letter-spacing: 0.06em;
+  }
+
+  .platform {
+    margin: 0 0 28px;
+  }
+
+  .platform h2 {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin: 0 0 12px;
+  }
+
+  ol.steps {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  ol.steps li {
+    margin: 0 0 12px;
+  }
+
+  ol.steps .num {
+    display: block;
+    font-size: 14px;
+    color: var(--text-muted);
+    margin: 0 0 6px;
+  }
+
+  .btn {
+    display: inline-block;
+    min-width: 260px;
+    padding: 14px 24px;
+    border-radius: 999px;
+    background: var(--text);
+    color: var(--bg);
+    font-size: 17px;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .btn:hover,
+  .btn:focus-visible {
+    background: #1F2A1E;
+  }
+
+  p.then {
+    font-size: 15px;
+    margin: 12px 0 0;
+  }
+
+  p.small {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  footer {
+    padding: 24px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  footer a {
+    color: var(--text-muted);
+  }
+
+  footer a:hover {
+    color: var(--text);
+  }
+
+  footer .links {
+    margin-bottom: 8px;
+  }
+
+  footer .links a {
+    margin: 0 8px;
+  }
+
+  @media (max-width: 600px) {
+    header { padding: 20px; }
+    .logo { gap: 11px; }
+    .logo-symbol { height: 42px; }
+    .logo-word { height: 27px; }
+    h1 { font-size: 32px; }
+    .btn { min-width: 0; width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="/" aria-label="shlivio home">
+    <svg class="logo-symbol" viewBox="140 99 232 314" aria-hidden="true" focusable="false"><g><rect x="148" y="135" width="84" height="270" rx="42" fill="#2C3B2A"/><rect x="280" y="215" width="84" height="190" rx="42" fill="#2C3B2A"/><circle class="sun" cx="322" cy="149" r="42" fill="#C9A24B"/></g></svg>
+    <svg class="logo-word" viewBox="-8 -8 579.0 166" aria-hidden="true" focusable="false"><path d="M60,68 C52,57 44,54 34,54 C20,54 11,62 11,74 C11,101 62,93 62,124 C62,138 50,146 34,146 C22,146 13,141 7,132" fill="none" stroke="#2C3B2A" stroke-width="22" stroke-linecap="round"/><path d="M107.0,11.0 V139.0 M107.0,100 C107.0,70 124,56 144,56 C166,56 178,70 178,96 V139.0" fill="none" stroke="#2C3B2A" stroke-width="22" stroke-linecap="round"/><line x1="230.0" y1="11.0" x2="230.0" y2="139.0" stroke="#2C3B2A" stroke-width="22" stroke-linecap="round"/><line x1="272.0" y1="61.0" x2="272.0" y2="139.0" stroke="#2C3B2A" stroke-width="22" stroke-linecap="round"/><circle cx="272.0" cy="19" r="13.0" fill="#C9A24B"/><path d="M318.0,61.0 L349.0,139.0 L380.0,61.0" fill="none" stroke="#2C3B2A" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><line x1="426.0" y1="61.0" x2="426.0" y2="139.0" stroke="#2C3B2A" stroke-width="22" stroke-linecap="round"/><circle cx="426.0" cy="19" r="13.0" fill="#2C3B2A"/><circle cx="513.0" cy="100" r="39.0" fill="none" stroke="#2C3B2A" stroke-width="22"/></svg>
+  </a>
+</header>
+
+<main>
+  <div class="card">
+    <h1>You're invited to a SHLIVIO Day</h1>
+    <p class="lead">A friend wants you to take a day off your phone with them.</p>
+
+    <p class="code" id="invite-code" hidden>Your invite code: <strong id="invite-code-value"></strong></p>
+
+    <section class="platform" id="ios">
+      <h2 class="platform-name">iPhone</h2>
+      <a class="btn" href="https://testflight.apple.com/join/pt7d1w2w">Get SHLIVIO on iPhone</a>
+      <p class="then">Then tap your invite link again and enter your friend's code.</p>
+    </section>
+
+    <section class="platform" id="android">
+      <h2 class="platform-name">Android</h2>
+      <ol class="steps">
+        <li><span class="num">1.</span><a class="btn" href="https://groups.google.com/a/shlivio.com/g/shlivio-beta" target="_blank" rel="noopener">Join the SHLIVIO beta group</a></li>
+        <li><span class="num">2.</span><a class="btn" href="https://play.google.com/apps/testing/com.shlivio.app">Get SHLIVIO on Android</a></li>
+      </ol>
+      <p class="then">Then tap your invite link again and enter your friend's code.</p>
+    </section>
+
+    <p class="small">SHLIVIO beta: United States, 18 or older.</p>
+  </div>
+</main>
+
+<footer>
+  <div class="links">
+    <a href="/privacy">Privacy</a>
+    <a href="/terms">Terms</a>
+  </div>
+  © 2026 Shlivio Inc.
+</footer>
+
+<script>
+(function () {
+  // Which phone is this? Same test as shlivio-website store.js.
+  var ua = navigator.userAgent || "";
+  // iPadOS reports itself as a Mac, so also check for a touch screen.
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var isAndroid = /Android/i.test(ua);
+  var platform = isIOS ? "ios" : isAndroid ? "android" : "desktop";
+
+  // A phone sees only its own steps; a computer sees both.
+  if (platform === "ios") {
+    document.getElementById("android").hidden = true;
+  } else if (platform === "android") {
+    document.getElementById("ios").hidden = true;
+  }
+  if (platform !== "desktop") {
+    var names = document.querySelectorAll(".platform-name");
+    for (var i = 0; i < names.length; i++) names[i].hidden = true;
+  }
+
+  // The invite code comes from /join/<code> (served by 404.html) or /join/?code=<code>.
+  // Only letters and digits, at most 32 characters; anything else is ignored.
+  var code = "";
+  var m = /^\/join\/([^\/?#]+)\/?$/.exec(location.pathname);
+  if (m) {
+    try { code = decodeURIComponent(m[1]); } catch (e) { code = ""; }
+  } else {
+    var q = /[?&]code=([^&#]*)/.exec(location.search);
+    if (q) {
+      try { code = decodeURIComponent(q[1].replace(/\+/g, " ")); } catch (e) { code = ""; }
+    }
+  }
+  if (/^[A-Za-z0-9]{1,32}$/.test(code)) {
+    document.getElementById("invite-code-value").textContent = code;
+    document.getElementById("invite-code").hidden = false;
+  }
+})();
+</script>
+
+</body>
+</html>
