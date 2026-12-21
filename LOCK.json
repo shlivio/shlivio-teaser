@@ -1,0 +1,9 @@
+{
+  "session": "claude.ai SHLIVIO - Engineering chat",
+  "link": "link unavailable",
+  "tasks": ["LEG-85"],
+  "paths": ["shlivio-teaser:privacy/index.html", "branch:claude/privacy-data-plan-v2"],
+  "created_at": "2026-12-21T00:34:06Z",
+  "ttl_hours": 72,
+  "status": "held"
+}
