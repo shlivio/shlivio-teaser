@@ -1,0 +1,51 @@
+name: "Semgrep Scan"
+
+# WEB-22 follow-up: same scan and pins as shlivio/shlivio-website, because
+# shlivio-teaser stays the public site for now (Netanel, 2026-12-29).
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+
+jobs:
+  semgrep:
+    name: Semgrep
+    runs-on: ubuntu-24.04
+    container:
+      image: semgrep/semgrep
+    if: (github.actor != 'dependabot[bot]')
+    steps:
+      # Actions pinned to commit SHAs (same pins as shlivio/WellnessApp and shlivio-website).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run Semgrep
+        run: |
+          semgrep scan \
+            --config auto \
+            --config p/owasp-top-ten \
+            --config p/secrets \
+            --sarif --output semgrep-results.sarif \
+            --text-output semgrep-results.txt \
+            --error
+        env:
+          SEMGREP_APP_TOKEN: ${{ secrets.SEMGREP_APP_TOKEN }}
+
+      - name: Print findings
+        if: always()
+        run: cat semgrep-results.txt || true
+
+      - name: Upload scan results as a workflow artifact
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with:
+          name: semgrep-results
+          path: |
+            semgrep-results.sarif
+            semgrep-results.txt
+          retention-days: 30

@@ -1,0 +1,54 @@
+name: "Gitleaks Scan"
+
+# WEB-22 follow-up: every file in this repo is published to shlivio.com by
+# GitHub Pages, so every PR scans the whole working tree for secrets, plus a
+# weekly scan of main. Default gitleaks ruleset, no paid features. Same file,
+# image and pins as shlivio/shlivio-website.
+on:
+  pull_request:
+    branches: [ "main" ]
+  schedule:
+    - cron: '43 4 * * 1'   # Mondays 04:43 UTC
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gitleaks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gitleaks:
+    name: Gitleaks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    container:
+      image: ghcr.io/gitleaks/gitleaks:v8.30.1
+    if: (github.actor != 'dependabot[bot]')
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      # --no-git scans the files as they are in this checkout, without the
+      # .git folder. --redact keeps any match out of the log.
+      - name: Run gitleaks
+        run: |
+          rm -rf .git
+          gitleaks detect \
+            --no-git \
+            --source . \
+            --report-format json \
+            --report-path gitleaks-report.json \
+            --redact \
+            -v
+
+      - name: Upload scan results as a workflow artifact
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with:
+          name: gitleaks-results
+          path: gitleaks-report.json
+          if-no-files-found: ignore
+          retention-days: 30
