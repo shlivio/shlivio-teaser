@@ -1,0 +1,3 @@
+Placeholder for LEG-84. GitHub will not open a PR with no commits.
+Product & Legal deletes this file in its first wording commit (D310).
+It must not be merged: it would be published on shlivio.com.
